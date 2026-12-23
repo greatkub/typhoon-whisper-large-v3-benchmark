@@ -1,0 +1,4 @@
+# Needed only to download datasets and call an existing transcription endpoint.
+# Offline scoring, data verification, and tests use the Python standard library.
+datasets>=4.0,<5
+requests>=2.32,<3

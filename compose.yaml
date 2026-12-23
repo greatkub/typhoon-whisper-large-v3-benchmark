@@ -1,0 +1,43 @@
+name: typhoon-whisper-large-v3-benchmark
+
+services:
+  whisper:
+    build:
+      context: .
+      args:
+        VLLM_BASE_IMAGE: ${VLLM_BASE_IMAGE:-nvcr.io/nvidia/vllm:26.05.post1-py3}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - huggingface-cache:/root/.cache/huggingface
+    environment:
+      HF_HOME: /root/.cache/huggingface
+      HF_TOKEN: ${HF_TOKEN:-}
+    ipc: host
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    command:
+      - vllm
+      - serve
+      - ${MODEL_ID:-typhoon-ai/typhoon-whisper-large-v3}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --dtype
+      - bfloat16
+      - --max-num-seqs
+      - "1"
+      - --gpu-memory-utilization
+      - ${GPU_MEMORY_UTILIZATION:-0.80}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  huggingface-cache:

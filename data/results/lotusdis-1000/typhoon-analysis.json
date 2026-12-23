@@ -1,0 +1,190 @@
+{
+  "source": "data/results/lotusdis-1000/typhoon-whisper-large-v3.json",
+  "model": "typhoon-ai/typhoon-whisper-large-v3",
+  "overall": {
+    "samples": 1000,
+    "audio_seconds": 1714.2099999999994,
+    "raw_cer": 0.5080692661090823,
+    "normalized_cer": 0.4922341696535245,
+    "latency_p50_seconds": 0.2998983834986575,
+    "latency_p95_seconds": 0.5976862967472696,
+    "real_time_factor": 0.19946926032401713,
+    "audio_seconds_per_wall_second": 5.013303796161893
+  },
+  "by_mic": {
+    "bt10m": {
+      "samples": 197,
+      "audio_seconds": 345.9300000000002,
+      "raw_cer": 0.7860600193610843,
+      "normalized_cer": 0.7746810598626104,
+      "latency_p50_seconds": 0.28774733399768593,
+      "latency_p95_seconds": 0.5515218701955742,
+      "real_time_factor": 0.1901727627296549,
+      "audio_seconds_per_wall_second": 5.258376571105382
+    },
+    "bt3m": {
+      "samples": 196,
+      "audio_seconds": 332.5300000000002,
+      "raw_cer": 0.8456306677658697,
+      "normalized_cer": 0.8164200875182329,
+      "latency_p50_seconds": 0.28315151700371644,
+      "latency_p95_seconds": 0.5564343049991294,
+      "real_time_factor": 0.19498673021992768,
+      "audio_seconds_per_wall_second": 5.128554127104388
+    },
+    "con123": {
+      "samples": 206,
+      "audio_seconds": 352.6699999999997,
+      "raw_cer": 0.35495829471733087,
+      "normalized_cer": 0.3394875659382065,
+      "latency_p50_seconds": 0.3157426719990326,
+      "latency_p95_seconds": 0.6410188797526644,
+      "real_time_factor": 0.2195345235091121,
+      "audio_seconds_per_wall_second": 4.555092219736881
+    },
+    "jbl": {
+      "samples": 204,
+      "audio_seconds": 333.5699999999998,
+      "raw_cer": 0.3295589988081049,
+      "normalized_cer": 0.3126515763945028,
+      "latency_p50_seconds": 0.3005421910020232,
+      "latency_p95_seconds": 0.5632034650021523,
+      "real_time_factor": 0.1983262708997347,
+      "audio_seconds_per_wall_second": 5.042196353833312
+    },
+    "lav123": {
+      "samples": 197,
+      "audio_seconds": 349.51000000000016,
+      "raw_cer": 0.2393945429197371,
+      "normalized_cer": 0.2310483870967742,
+      "latency_p50_seconds": 0.31695086900435854,
+      "latency_p95_seconds": 0.6589486086028045,
+      "real_time_factor": 0.1937794768073822,
+      "audio_seconds_per_wall_second": 5.160505211777433
+    }
+  },
+  "by_overlap": {
+    "overlap": {
+      "samples": 272,
+      "audio_seconds": 434.82,
+      "raw_cer": 0.6711208071993455,
+      "normalized_cer": 0.6479400749063671,
+      "latency_p50_seconds": 0.2724215970010846,
+      "latency_p95_seconds": 0.5103754503496019,
+      "real_time_factor": 0.19639808831707334,
+      "audio_seconds_per_wall_second": 5.091699255165651
+    },
+    "single_speaker": {
+      "samples": 728,
+      "audio_seconds": 1279.3900000000006,
+      "raw_cer": 0.44212209783268075,
+      "normalized_cer": 0.4295290765879001,
+      "latency_p50_seconds": 0.3086603699994157,
+      "latency_p95_seconds": 0.631614871453712,
+      "real_time_factor": 0.2005130444805754,
+      "audio_seconds_per_wall_second": 4.987206705630937
+    }
+  },
+  "by_mic_and_overlap": {
+    "bt10m/overlap": {
+      "samples": 58,
+      "audio_seconds": 94.19,
+      "raw_cer": 0.8194701170671596,
+      "normalized_cer": 0.8066541117388575,
+      "latency_p50_seconds": 0.24997183449886506,
+      "latency_p95_seconds": 0.5098735858486179,
+      "real_time_factor": 0.17165860744270728,
+      "audio_seconds_per_wall_second": 5.825516208581382
+    },
+    "bt10m/single_speaker": {
+      "samples": 139,
+      "audio_seconds": 251.74000000000007,
+      "raw_cer": 0.7707509881422925,
+      "normalized_cer": 0.7601370645345517,
+      "latency_p50_seconds": 0.3001867869970738,
+      "latency_p95_seconds": 0.5476989260954722,
+      "real_time_factor": 0.19709994270295123,
+      "audio_seconds_per_wall_second": 5.073568192290635
+    },
+    "bt3m/overlap": {
+      "samples": 52,
+      "audio_seconds": 81.79,
+      "raw_cer": 1.184549356223176,
+      "normalized_cer": 1.1084598698481563,
+      "latency_p50_seconds": 0.27098960649891524,
+      "latency_p95_seconds": 0.5680509157966293,
+      "real_time_factor": 0.2506031555939011,
+      "audio_seconds_per_wall_second": 3.9903727374466342
+    },
+    "bt3m/single_speaker": {
+      "samples": 144,
+      "audio_seconds": 250.73999999999992,
+      "raw_cer": 0.7084539664157499,
+      "normalized_cer": 0.6981850117096019,
+      "latency_p50_seconds": 0.28689442299946677,
+      "latency_p95_seconds": 0.5449789987989788,
+      "real_time_factor": 0.176844960134033,
+      "audio_seconds_per_wall_second": 5.654670617936115
+    },
+    "con123/overlap": {
+      "samples": 55,
+      "audio_seconds": 80.10000000000001,
+      "raw_cer": 0.4348484848484849,
+      "normalized_cer": 0.42162162162162165,
+      "latency_p50_seconds": 0.2593717419949826,
+      "latency_p95_seconds": 0.44463675339575276,
+      "real_time_factor": 0.19319701956244376,
+      "audio_seconds_per_wall_second": 5.176063286404825
+    },
+    "con123/single_speaker": {
+      "samples": 151,
+      "audio_seconds": 272.56999999999994,
+      "raw_cer": 0.329079754601227,
+      "normalized_cer": 0.3129828058808871,
+      "latency_p50_seconds": 0.3439082090044394,
+      "latency_p95_seconds": 0.7222199909992923,
+      "real_time_factor": 0.22727431169610288,
+      "audio_seconds_per_wall_second": 4.399969325777293
+    },
+    "jbl/overlap": {
+      "samples": 49,
+      "audio_seconds": 81.25,
+      "raw_cer": 0.5055478502080444,
+      "normalized_cer": 0.495042492917847,
+      "latency_p50_seconds": 0.2790725710001425,
+      "latency_p95_seconds": 0.48200402200018255,
+      "real_time_factor": 0.18087472009839706,
+      "audio_seconds_per_wall_second": 5.528688583213803
+    },
+    "jbl/single_speaker": {
+      "samples": 155,
+      "audio_seconds": 252.31999999999996,
+      "raw_cer": 0.2589086859688196,
+      "normalized_cer": 0.2398190045248869,
+      "latency_p50_seconds": 0.30270256999938283,
+      "latency_p95_seconds": 0.5687600871984612,
+      "real_time_factor": 0.2039458749842649,
+      "audio_seconds_per_wall_second": 4.903261711359219
+    },
+    "lav123/overlap": {
+      "samples": 58,
+      "audio_seconds": 97.48999999999998,
+      "raw_cer": 0.4081237911025145,
+      "normalized_cer": 0.3984272608125819,
+      "latency_p50_seconds": 0.305469004499173,
+      "latency_p95_seconds": 0.534334010099701,
+      "real_time_factor": 0.1903919187201719,
+      "audio_seconds_per_wall_second": 5.252323768372479
+    },
+    "lav123/single_speaker": {
+      "samples": 139,
+      "audio_seconds": 252.01999999999995,
+      "raw_cer": 0.16397694524495676,
+      "normalized_cer": 0.1566686080372743,
+      "latency_p50_seconds": 0.31853032000071835,
+      "latency_p95_seconds": 0.6993055113955051,
+      "real_time_factor": 0.1950899007337459,
+      "audio_seconds_per_wall_second": 5.125841964340206
+    }
+  }
+}
