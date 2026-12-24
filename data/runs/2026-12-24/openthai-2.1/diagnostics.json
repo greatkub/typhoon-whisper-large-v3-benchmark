@@ -1,0 +1,16 @@
+{
+  "english_pilot": {
+    "samples": 2,
+    "successful": 2,
+    "thai_letter_hypotheses": 0
+  },
+  "long_thai_pilot": {
+    "dataset_index": 389,
+    "audio_seconds": 46.56,
+    "client_requests": 1,
+    "warmup_requests": 0,
+    "successful_decoder_requests_delta": 2.0,
+    "observation": "Server decoded more than one chunk for the whole 46.56-second input; no client truncation was used."
+  },
+  "diagnostics_excluded_from_benchmark": true
+}

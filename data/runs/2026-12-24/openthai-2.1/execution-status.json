@@ -1,0 +1,29 @@
+{
+  "stage": "all-model-selections-complete",
+  "completed_selections": 4,
+  "successful_requests": 2691,
+  "selections": {
+    "fleurs-en-us": {
+      "successful_samples": 100,
+      "failed_samples": 0,
+      "raw_file": "data/runs/2026-12-24/openthai-2.1/fleurs-en-us.json"
+    },
+    "fleurs-th": {
+      "successful_samples": 1021,
+      "failed_samples": 0,
+      "raw_file": "data/runs/2026-12-24/openthai-2.1/fleurs-th.json"
+    },
+    "tvspeech": {
+      "successful_samples": 570,
+      "failed_samples": 0,
+      "raw_file": "data/runs/2026-12-24/openthai-2.1/tvspeech.json"
+    },
+    "lotusdis-1000": {
+      "successful_samples": 1000,
+      "failed_samples": 0,
+      "raw_file": "data/runs/2026-12-24/openthai-2.1/lotusdis-1000.json"
+    }
+  },
+  "updated_at_utc": "2026-12-24T04:53:02.531268+00:00",
+  "current_selection": null
+}

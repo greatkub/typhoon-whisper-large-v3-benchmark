@@ -23,6 +23,12 @@ ENGLISH_FILES = {
     "fleurs-en-typhoon-whisper-large-v3.json": 100,
     "fleurs-en-openai-whisper-large-v3.json": 100,
 }
+OPENTHAI_THAI_FILES = {
+    'fleurs-th-openthai-2.1-asr-offline.json': 1021,
+    'tvspeech-openthai-2.1-asr-offline.json': 570,
+    'lotusdis-1000-openthai-2.1-asr-offline.json': 1000,
+}
+OPENTHAI_ENGLISH_FILES = {'fleurs-en-openthai-2.1-asr-offline.json': 100}
 
 
 def require(condition: bool, message: str) -> None:
@@ -42,6 +48,8 @@ def validate_file(path: Path, language: str, count: int, process_words: Any) -> 
     payload = json.loads(content)
     require(payload.get("artifact_type") == "word-error-rescore", f"{path.name}: wrong artifact type")
     summary, rows = payload["summary"], payload["samples"]
+    if path.name.endswith('-openthai-2.1-asr-offline.json'):
+        require(summary['model'] == 'iapp/OpenThai2.1-ASR-Offline-20261212', f'{path.name}: wrong OpenThai model ID')
     require(summary["language"] == language and payload["scoring_profile"]["language"] == language,
             f"{path.name}: language/profile mismatch")
     require(len(rows) == count == summary["samples"], f"{path.name}: expected {count} complete samples")
@@ -81,7 +89,7 @@ def validate_file(path: Path, language: str, count: int, process_words: Any) -> 
     }
 
 
-def generate_report(*, require_english: bool = False) -> dict[str, Any]:
+def generate_report(*, require_english: bool = False, require_openthai: bool = False) -> dict[str, Any]:
     for package, expected in VERSIONS.items():
         actual = importlib.metadata.version(package)
         require(actual == expected, f"Independent validation requires {package}=={expected}; installed {actual}")
@@ -97,7 +105,18 @@ def generate_report(*, require_english: bool = False) -> dict[str, Any]:
     files = [validate_file(thai / name, "th", THAI_FILES[name], jiwer.process_words) for name in sorted(THAI_FILES)]
     if english_found:
         files.extend(validate_file(english / name, "en", ENGLISH_FILES[name], jiwer.process_words) for name in sorted(ENGLISH_FILES))
-    return {
+    openthai_thai = ROOT / 'data/derived/wer-openthai-thai'
+    openthai_english = ROOT / 'data/derived/wer-openthai-english'
+    openthai_thai_found = {path.name for path in openthai_thai.glob('*-openthai-2.1-asr-offline.json')}
+    openthai_english_found = {path.name for path in openthai_english.glob('*-openthai-2.1-asr-offline.json')}
+    if require_openthai or openthai_thai_found or openthai_english_found:
+        require(openthai_thai_found == set(OPENTHAI_THAI_FILES), 'Independent validation requires all three OpenThai Thai selections')
+        require(openthai_english_found == set(OPENTHAI_ENGLISH_FILES), 'Independent validation requires the OpenThai English selection')
+        files.extend(validate_file(openthai_thai / name, 'th', OPENTHAI_THAI_FILES[name], jiwer.process_words)
+                     for name in sorted(OPENTHAI_THAI_FILES))
+        files.extend(validate_file(openthai_english / name, 'en', OPENTHAI_ENGLISH_FILES[name], jiwer.process_words)
+                     for name in sorted(OPENTHAI_ENGLISH_FILES))
+    report = {
         "schema_version": 1, "artifact_type": "independent-word-edit-distance-validation",
         "libraries": VERSIONS, "numeric_tolerance": {"relative": 1e-12, "absolute": 1e-12},
         "scope": "JiWER checks edit distances AFTER the declared tokenizer has produced reference/hypothesis words; this is not independent linguistic validation of Thai word boundaries.",
@@ -108,16 +127,20 @@ def generate_report(*, require_english: bool = False) -> dict[str, Any]:
         "validated_rows": sum(item["samples"] for item in files),
         "english_included": bool(english_found), "status": "passed",
     }
+    if openthai_thai_found or openthai_english_found:
+        report['openthai_included'] = True
+    return report
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-english", action="store_true", help="Require both complete English WER rescores")
+    parser.add_argument('--require-openthai', action='store_true', help='Require all four complete OpenThai WER selections')
     parser.add_argument("--check", action="store_true", help="Regenerate and compare the existing JSON without writing")
     parser.add_argument("--output", type=Path, default=ROOT / "data/derived/wer-validation.json")
     args = parser.parse_args()
     try:
-        report = generate_report(require_english=args.require_english)
+        report = generate_report(require_english=args.require_english, require_openthai=args.require_openthai)
         if args.check:
             require(json.loads(args.output.read_text(encoding="utf-8")) == report,
                     "Independent WER validation artifact differs; regenerate it")

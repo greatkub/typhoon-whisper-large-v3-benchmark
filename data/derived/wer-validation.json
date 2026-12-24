@@ -111,10 +111,67 @@
       "scoring_profile_sha256": "8ee27db971248938ea7982b8238461672358858fb9f5a845623d5f8f885276aa",
       "row_distance_checks": 100,
       "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-openthai-thai/fleurs-th-openthai-2.1-asr-offline.json",
+      "sha256": "89dd25ca68ec060592d0ed65dd9e163bc34ac3f47dec5841c92a1e8587bda26a",
+      "model": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "language": "th",
+      "samples": 1021,
+      "reference_words": 26624,
+      "hypothesis_words": 27610,
+      "errors": 4274,
+      "wer": 0.16053185096153846,
+      "scoring_profile_sha256": "94e4e1c59cc9f0566950565b8e52821a895f3d9102073ba8a5137f15f1797037",
+      "row_distance_checks": 1021,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-openthai-thai/lotusdis-1000-openthai-2.1-asr-offline.json",
+      "sha256": "7bbba48ea58af6a4a747c6c0c018e131d75f78943a9f2d9d2f71f592c94a521f",
+      "model": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "language": "th",
+      "samples": 1000,
+      "reference_words": 6564,
+      "hypothesis_words": 7038,
+      "errors": 2735,
+      "wer": 0.4166666666666667,
+      "scoring_profile_sha256": "94e4e1c59cc9f0566950565b8e52821a895f3d9102073ba8a5137f15f1797037",
+      "row_distance_checks": 1000,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-openthai-thai/tvspeech-openthai-2.1-asr-offline.json",
+      "sha256": "fe2e6af131bf0fe4c2b854ec6a2bb4bf2a581deba707995f9312a40e66122957",
+      "model": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "language": "th",
+      "samples": 570,
+      "reference_words": 36563,
+      "hypothesis_words": 36808,
+      "errors": 4745,
+      "wer": 0.12977600306320597,
+      "scoring_profile_sha256": "94e4e1c59cc9f0566950565b8e52821a895f3d9102073ba8a5137f15f1797037",
+      "row_distance_checks": 570,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-openthai-english/fleurs-en-openthai-2.1-asr-offline.json",
+      "sha256": "a394bbf40ed65f0e0dc25528449270c764b1e97957b8979d2334b2fdfaf1e132",
+      "model": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "language": "en",
+      "samples": 100,
+      "reference_words": 2225,
+      "hypothesis_words": 2275,
+      "errors": 224,
+      "wer": 0.10067415730337079,
+      "scoring_profile_sha256": "8ee27db971248938ea7982b8238461672358858fb9f5a845623d5f8f885276aa",
+      "row_distance_checks": 100,
+      "corpus_distance_check": "passed"
     }
   ],
-  "validated_files": 7,
-  "validated_rows": 4812,
+  "validated_files": 11,
+  "validated_rows": 7503,
   "english_included": true,
-  "status": "passed"
+  "status": "passed",
+  "openthai_included": true
 }

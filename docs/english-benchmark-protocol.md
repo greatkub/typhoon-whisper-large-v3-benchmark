@@ -1,10 +1,10 @@
 # A lightweight English benchmark
 
-This is **one 100-clip English smoke benchmark**, comparing Typhoon Whisper Large v3 and OpenAI Whisper Large v3 on identical read speech. It is deliberately smaller than the upstream FLEURS `en_us/test` split, which contains 647 rows.
+This is **one 100-clip English smoke benchmark**, comparing Typhoon Whisper Large v3, OpenAI Whisper Large v3, and OpenThai 2.1 on identical read speech. It is deliberately smaller than the upstream FLEURS `en_us/test` split, which contains 647 rows.
 
 ## Which clips?
 
-The [manifest](../data/manifests/fleurs-en-us.json) preserves the first 100 indices after shuffling the test split with seed `20260816`. It pins dataset revision `70bb2e84b976b7e960aa89f1c648e09c59f894dd` and hashes every selected reference. Both models use this exact order and `language=en`, with `temperature=0` and two excluded warm-up requests.
+The [manifest](../data/manifests/fleurs-en-us.json) preserves the first 100 indices after shuffling the test split with seed `20260816`. It pins dataset revision `70bb2e84b976b7e960aa89f1c648e09c59f894dd` and hashes every selected reference. All three models use this exact order and `language=en`, with `temperature=0` and two excluded warm-up requests.
 
 The published Typhoon file is an unchanged 100-row prefix of a completed 647-row run. Its top-level `selection_provenance` records the parent hash and selection method. OpenAI was run afresh on the same 100 clips. The larger Typhoon parent is retained locally outside the published benchmark collection; it is not counted as an additional dataset or another published result.
 
@@ -50,3 +50,7 @@ English WER uses NFKC/lowercase, turns non-letter/mark/number characters into sp
 The [measured results](wer-results.md) describe how often the actual English predictions contain Thai letters. A pipeline audit checked the English decoder prefix and found no forced Thai token. Interpret the result for this pinned checkpoint/backend, not every possible English deployment.
 
 The [recorded environment](../data/runs/2026-12-24/fleurs-en-us/environment.json) identifies model revisions and serving settings. Timing is observational on a shared host. A 100-clip read-speech sample does not cover all accents, specialist vocabulary, or meetings.
+
+## OpenThai on the same 100 clips
+
+The new OpenThai English run uses the same manifest and English hint. It is a separate complete run of the selected 100 clips. Its [protocol](openthai-benchmark.md) describes matched greedy decoding, output paths, and scoring. The WER report calculates Thai-letter output counts separately for each model.

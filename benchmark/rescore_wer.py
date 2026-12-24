@@ -15,6 +15,12 @@ from scoring import NORMALIZATION, percentile, positive_number
 from word_scoring import WordTokenizer, aggregate_word_counts, align_words, make_tokenizer, profile_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
+OPENTHAI_MODEL_ID = "iapp/OpenThai2.1-ASR-Offline-20261212"
+MODEL_SLUGS = {
+    "typhoon-ai/typhoon-whisper-large-v3": "typhoon-whisper-large-v3",
+    "openai/whisper-large-v3": "openai-whisper-large-v3",
+    OPENTHAI_MODEL_ID: "openthai-2.1-asr-offline",
+}
 DEFAULT_INPUTS = [ROOT / "data/results" / dataset / f"{model}.json"
                   for dataset, models in (
                       ("fleurs-th", ("typhoon-whisper-large-v3", "openai-whisper-large-v3")),
@@ -187,10 +193,9 @@ def artifact_name(summary: dict[str, Any]) -> str:
         dataset_key = "lotusdis-1000"
     else:
         raise ValueError("Unsupported dataset")
-    model = {"typhoon-ai/typhoon-whisper-large-v3": "typhoon-whisper-large-v3",
-             "openai/whisper-large-v3": "openai-whisper-large-v3"}.get(summary["model"])
+    model = MODEL_SLUGS.get(summary["model"])
     if model is None:
-        raise ValueError("Exporter expects the Typhoon or OpenAI Whisper large-v3 model ID")
+        raise ValueError("Exporter requires a registered Typhoon, OpenAI Whisper, or OpenThai model ID")
     return f"{dataset_key}-{model}.json"
 
 
@@ -217,16 +222,25 @@ def generate_artifacts(inputs: list[Path], tokenizer: WordTokenizer,
         result_index.append({"file": name, "source_path": source_path, "source_sha256": result["source_sha256"], **summary})
     comparison_index = []
     for models in groups.values():
-        candidate = models.get("typhoon-ai/typhoon-whisper-large-v3")
-        baseline = models.get("openai/whisper-large-v3")
-        if candidate is not None and baseline is not None:
+        plans = [
+            ("typhoon-ai/typhoon-whisper-large-v3", "openai/whisper-large-v3", "comparison"),
+            (OPENTHAI_MODEL_ID, "typhoon-ai/typhoon-whisper-large-v3", "openthai-vs-typhoon-wer"),
+            (OPENTHAI_MODEL_ID, "openai/whisper-large-v3", "openthai-vs-openai-wer"),
+        ]
+        for candidate_id, baseline_id, suffix in plans:
+            candidate, baseline = models.get(candidate_id), models.get(baseline_id)
+            if candidate is None or baseline is None:
+                continue
             comparison = compare_wer(candidate, baseline, bootstrap_iterations=bootstrap_iterations, seed=seed)
-            prefix = artifact_name(candidate["summary"]).removesuffix("-typhoon-whisper-large-v3.json")
-            name = f"{prefix}-comparison.json"
+            prefix = artifact_name(candidate["summary"]).removesuffix(f"-{MODEL_SLUGS[candidate_id]}.json")
+            name = f"{prefix}-{suffix}.json"
             outputs[name] = comparison
-            comparison_index.append({"file": name, **{k: comparison[k] for k in (
+            entry = {"file": name, **{k: comparison[k] for k in (
                 "dataset", "dataset_config", "language", "paired_samples", "reference_words", "candidate_wer", "baseline_wer",
-                "wer_absolute_reduction", "wer_relative_reduction", "wer_reduction_bootstrap_95_ci")}})
+                "wer_absolute_reduction", "wer_relative_reduction", "wer_reduction_bootstrap_95_ci")}}
+            if candidate_id == OPENTHAI_MODEL_ID:
+                entry.update(metric="wer", candidate=candidate_id, baseline=baseline_id)
+            comparison_index.append(entry)
     outputs["summary.json"] = {
         "schema_version": 1, "artifact_type": "word-error-rescore-index",
         "scoring_profile": tokenizer.metadata, "scoring_profile_sha256": profile_sha256(tokenizer),

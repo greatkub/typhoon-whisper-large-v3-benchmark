@@ -1,0 +1,106 @@
+{
+  "run_date_bangkok": "2026-12-24",
+  "model": "iapp/OpenThai2.1-ASR-Offline-20261212",
+  "model_revision": "dc71e78f9f5b7e216bae785a13dab3f11266dda7",
+  "hardware": {
+    "gpu": "NVIDIA GB10",
+    "system": "DGX Spark",
+    "host_ram_mib": 124608
+  },
+  "serving": {
+    "image_id": "sha256:5a9c4b06c5f4595eb508092df90b8a1f5f0ad974e970389e949b76c261cee629",
+    "image_source_tag": "typhoon-whisper-vllm:local",
+    "python": "3.12.3",
+    "torch": "2.12.0a0+5aff3928d8.nv26.05",
+    "cuda": "13.2",
+    "vllm": "0.21.0+2325b6f0.dev",
+    "dtype": "bfloat16",
+    "gpu_memory_utilization": 0.08,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 2048,
+    "audio_chunking": {
+      "allow_audio_chunking": true,
+      "max_audio_clip_seconds": 30,
+      "overlap_seconds": 1,
+      "source": "Resolved installed vLLM Whisper defaults and checkpoint feature extractor"
+    }
+  },
+  "client": {
+    "python": "3.15.2",
+    "unicode": "17.0.0"
+  },
+  "wer_scoring": {
+    "python": "3.12.3",
+    "unicode": "15.0.0",
+    "pythainlp": "5.3.5"
+  },
+  "decoding": {
+    "strategy": "greedy",
+    "beam_size": 1,
+    "temperature": 0,
+    "language_hints": {
+      "thai": "th",
+      "english": "en"
+    },
+    "generation_config": "auto",
+    "publisher_recommended_settings_not_used": {
+      "num_beams": 5,
+      "no_repeat_ngram_size": 16
+    },
+    "reason": "Match the previous vLLM greedy comparison protocol rather than claim reproduction of the publisher Transformers beam-5 result.",
+    "publisher_settings_note": "The installed vLLM sampling adapter ignores num_beams and no_repeat_ngram_size; temperature=0 requests use greedy decoding, not the publisher beam-5 Transformers protocol."
+  },
+  "warmup_requests_per_selection": 2,
+  "selections": [
+    {
+      "key": "fleurs-th",
+      "manifest": "data/manifests/fleurs-th.json",
+      "count": 1021
+    },
+    {
+      "key": "tvspeech",
+      "manifest": "data/manifests/tvspeech.json",
+      "count": 570
+    },
+    {
+      "key": "lotusdis-1000",
+      "manifest": "data/manifests/lotusdis-1000.json",
+      "count": 1000
+    },
+    {
+      "key": "fleurs-en-us",
+      "manifest": "data/manifests/fleurs-en-us.json",
+      "count": 100
+    }
+  ],
+  "execution_order": [
+    "fleurs-en-us",
+    "fleurs-th",
+    "tvspeech",
+    "lotusdis-1000"
+  ],
+  "checkpoint_config": {
+    "model_type": "whisper",
+    "architectures": [
+      "WhisperForConditionalGeneration"
+    ],
+    "d_model": 1280,
+    "encoder_layers": 32,
+    "decoder_layers": 4,
+    "num_mel_bins": 128,
+    "vocab_size": 51866,
+    "forced_decoder_ids": null
+  },
+  "source_model_card": "https://huggingface.co/iapp/OpenThai2.1-ASR-Offline-20261212/tree/dc71e78f9f5b7e216bae785a13dab3f11266dda7",
+  "license": "OpenThai Community License 1.1",
+  "execution_notes": [
+    "Separate benchmark container; no production services are stopped or changed.",
+    "Use the same exact manifests, original CER scorer and frozen Thai/English WER profiles.",
+    "Request timing on a shared host is observational, not isolated SLA/concurrency proof.",
+    "Historical Thai model revisions were not captured; exact paired row references and durations are checked with explicit revision reconciliation."
+  ],
+  "scorer_source_sha256": {
+    "benchmark/scoring.py": "1cb84443471e33987e188aa3f2886fee37fc0a36f8f8b0c1d4abfd81f5d9f94e",
+    "benchmark/word_scoring.py": "f1d1088c74358c915ab49168658346fd0478549c8ed512eb930869691cfe03f2"
+  }
+}

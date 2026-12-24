@@ -1,6 +1,6 @@
 # Reproduce the scores or run a small new test
 
-The Thai predictions already exist. Recomputing WER uses their text and does not run the Thai models again. The added English benchmark is just **100 selected FLEURS clips per model**.
+The historical Typhoon/OpenAI Thai predictions already exist. Recomputing their WER uses text and does not rerun those models. OpenThai adds four new inference runs on the same selections. The added English benchmark is just **100 selected FLEURS clips per model**.
 
 ## Verify published data
 
@@ -67,3 +67,13 @@ MODEL_ID=openai/whisper-large-v3 docker compose up -d whisper
 The included configuration is a convenience for new runs; hardware compatibility must be checked on your machine. Record actual model revisions, image/build, dependencies, numerical precision, and shared-host load with new measurements.
 
 The original Thai runner options remain available (`--dataset fleurs`, `tvspeech`, or `lotusdis` with their manifests). The default Thai suite is separate from `scripts/run_suite.py --suite english`; recalculating saved Thai WER does not need either inference suite.
+
+## OpenThai results
+
+The [OpenThai protocol](openthai-benchmark.md) contains its raw paths and WER rescore commands. Verify its new paired WER/CER artifacts with:
+
+```bash
+.venv/bin/python scripts/compare_openthai.py --output-dir data/derived/openthai-comparisons --check
+```
+
+The legacy raw and derived files remain unchanged. The report generator requires all four OpenThai results and all seven new WER pairs before updating the published tables.

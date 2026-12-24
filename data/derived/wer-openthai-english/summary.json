@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "artifact_type": "word-error-rescore-index",
+  "scoring_profile": {
+    "profile_id": "wer-en-v1",
+    "language": "en",
+    "normalization_profile": "nfkc-lower-punctuation-symbols-to-space-v1",
+    "unicode_version": "15.0.0",
+    "normalization": "NFKC, lowercase; retain L/M/N characters, replace everything else with spaces, collapse whitespace",
+    "number_policy": "Digits and spoken numbers remain different; punctuation inside numerals creates a boundary",
+    "alignment": "unit-cost word Levenshtein; backtrace tie priority match, substitution, deletion, insertion",
+    "aggregation": "corpus sum(S+D+I) / sum(reference words)",
+    "empty_reference_policy": "Per-clip WER null if reference_words=0; insertions still enter corpus totals; corpus WER null if total reference_words=0",
+    "failure_policy": "Reject failed/incomplete input runs; never silently remove a sample",
+    "engine": "normalized-whitespace",
+    "engine_version": "1",
+    "dictionary_sha256": null,
+    "dictionary_word_count": null,
+    "word_boundaries": "Normalized whitespace"
+  },
+  "scoring_profile_sha256": "8ee27db971248938ea7982b8238461672358858fb9f5a845623d5f8f885276aa",
+  "results": [
+    {
+      "file": "fleurs-en-openthai-2.1-asr-offline.json",
+      "source_path": "data/runs/2026-12-24/openthai-2.1/fleurs-en-us.json",
+      "source_sha256": "eafb6be6eecd097e6b4fe11aa15bc9a137f5281538cd3541e951ce90413d7e90",
+      "dataset": "google/fleurs",
+      "dataset_config": "en_us",
+      "dataset_split": "test",
+      "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+      "model": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "seed": 20260816,
+      "language": "en",
+      "reference_words": 2225,
+      "hypothesis_words": 2275,
+      "substitutions": 140,
+      "deletions": 17,
+      "insertions": 67,
+      "hits": 2068,
+      "errors": 224,
+      "samples": 100,
+      "wer": 0.10067415730337079,
+      "empty_reference_samples": 0
+    }
+  ],
+  "comparisons": [],
+  "note": "Derived from saved text. No new inference, CER-to-WER conversion, or invented baseline."
+}

@@ -34,7 +34,7 @@ The original CER is retained in [its report](results.md). Its FLEURS ranking dif
 
 A clip win counts one result regardless of length or margin. Corpus error adds every edit and reference unit. Many narrow wins can be outweighed by a few large regressions.
 
-Paired comparisons use matching clips, references, audio durations, language, and scoring profiles. WER intervals use 10,000 paired-bootstrap draws with seed `20260816`. The reduction is **OpenAI WER − Typhoon WER**: positive favors Typhoon, negative favors OpenAI. An interval crossing zero does not establish a clear difference at 95% confidence.
+Paired comparisons use matching clips, references, audio durations, language, and scoring profiles. WER intervals use 10,000 paired-bootstrap draws with seed `20260816`. The reduction is **baseline WER − candidate WER**: positive favors the candidate, negative favors the baseline named in that pair. An interval crossing zero does not establish a clear difference at 95% confidence.
 
 These are clip-level intervals. Shared speakers, meetings, and microphones can create correlation that they do not model. The 100-clip English smoke test offers limited coverage. The Thai WER profile was added retrospectively. Read [the measured WER report](wer-results.md) for the actual intervals and source records.
 
@@ -52,3 +52,7 @@ If 60 seconds of audio takes 6 seconds to process, RTF is 0.10 and speed is 10×
 Requests were sequential and excluded warm-up. The sum does not include downloading datasets, model loading, or scoring. A faster median can coexist with a slower total if some requests take much longer. The English host was shared with other services, so latency is observational rather than an isolated capacity test.
 
 The paired tools reject failed requests and mismatched selections rather than silently comparing different subsets. Hashes and [provenance](data-provenance.md) preserve the evidence, while the evaluation scope remains clip transcription rather than full-meeting diarization.
+
+## Matched OpenThai comparison
+
+OpenThai uses the same CER and language-specific WER profiles as the historical results. No canonical normalizer is added to lower its scores. New pairs verify selections, reference hashes, and durations; metadata explains that absent historical revision fields do not prove a historical pin. Decoder policy and timing conditions are documented in [the OpenThai protocol](openthai-benchmark.md).

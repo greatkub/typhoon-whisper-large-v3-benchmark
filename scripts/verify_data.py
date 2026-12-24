@@ -18,6 +18,9 @@ import compare
 import analyze_lotusdis
 from manifests import load_manifest
 from summarize import render
+from openthai_archive import (OPENTHAI_MODEL_ID, SELECTIONS, baseline_paths, manifest_for,
+                              openthai_paths, read_json, validate_run,
+                              validate_wer_source, verify_environment)
 
 # Reuse exact edit-distance answers when validating summaries and paired CIs.
 # This changes neither the scorer nor the recorded values.
@@ -148,6 +151,32 @@ def verify_english() -> tuple[int, int]:
     return manifest['sample_count'], sum(run['summary']['successful_samples'] for run in runs.values())
 
 
+def verify_openthai() -> int:
+    """Check every new prediction against the same published selection/profile."""
+    verify_environment()
+    predictions = 0
+    for selection in SELECTIONS:
+        print(f"Checking OpenThai/{selection['key']} ...", flush=True)
+        manifest = manifest_for(selection)
+        raw_path, wer_path = openthai_paths(selection)
+        payload, raw_hash = read_json(raw_path)
+        validate_run(payload, manifest, OPENTHAI_MODEL_ID, selection['language'], require_revision=True)
+        wer, _ = read_json(wer_path)
+        validate_wer_source(wer, raw_path, raw_hash, manifest, OPENTHAI_MODEL_ID, selection['language'])
+        same(wer['summary'].get('dataset_revision'), manifest['dataset_revision'], f"OpenThai {selection['key']} WER revision")
+        same([row['reference_sha256'] for row in wer['samples']], manifest['reference_sha256'],
+             f"OpenThai {selection['key']} WER references")
+        _, baseline_wer_path = baseline_paths(selection, 'typhoon-ai/typhoon-whisper-large-v3')
+        baseline_wer, _ = read_json(baseline_wer_path)
+        same(wer['scoring_profile'], baseline_wer['scoring_profile'], f"OpenThai {selection['key']} exact WER profile")
+        same(wer['scoring_profile_sha256'], baseline_wer['scoring_profile_sha256'], f"OpenThai {selection['key']} WER profile checksum")
+        for scored, raw in zip(wer['samples'], payload['samples']):
+            same(scored['duration_seconds'], raw['duration_seconds'], f"OpenThai {selection['key']} WER duration")
+        predictions += len(payload['samples'])
+    same(predictions, 2691, 'OpenThai represented model predictions')
+    return predictions
+
+
 def main() -> None:
     verify_hashes()
     requests = rows_total = 0
@@ -202,9 +231,11 @@ def main() -> None:
     english_rows, english_predictions = verify_english()
     same(rows_total + english_rows, 2691, 'All selected dataset/language rows')
     same(requests + english_predictions, 4812, 'All represented model predictions')
+    openthai_predictions = verify_openthai()
+    same(requests + english_predictions + openthai_predictions, 7503, 'All three models represented predictions')
     check((ROOT / 'docs/results.md').read_text(encoding='utf-8') == render(), 'docs/results.md differs from archived JSON; regenerate it')
     verify_links()
-    print('Verified: 3 source datasets / 4 dataset-language selections, 2,691 selected rows, 4,812 represented model predictions, paired CER statistics, pinned English 100-clip provenance, data hashes, and documentation links.')
+    print('Verified: 3 source datasets / 4 dataset-language selections, 2,691 selected rows, 11 model runs / 7,503 represented predictions, paired CER statistics, pinned English/OpenThai provenance, exact WER profiles, data hashes, and documentation links.')
 
 
 if __name__ == '__main__':

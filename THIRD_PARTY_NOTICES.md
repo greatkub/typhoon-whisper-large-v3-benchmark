@@ -6,17 +6,17 @@ The benchmark software and documentation are copyright © 2026 greatkub and dist
 
 ### FLEURS
 
-- **Source:** [Google FLEURS](https://huggingface.co/datasets/google/fleurs), Thai configuration `th_th`, `test` split.
+- **Source:** [Google FLEURS](https://huggingface.co/datasets/google/fleurs), Thai `th_th` and English `en_us` configurations, `test` splits.
 - **Attribution:** Google; Alexis Conneau and coauthors, *FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech* (2022). [Paper and full author list](https://arxiv.org/abs/2205.12446).
 - **Declared license:** [Creative Commons Attribution 4.0 International — CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- **Material here:** Selected reference transcripts, benchmark predictions and measurements for 1,021 rows. References are preserved as recorded; audio is downloaded separately from upstream.
+- **Material here:** Selected reference transcripts, benchmark predictions and measurements for 1,021 Thai rows and 100 English rows. References are preserved as recorded; audio is downloaded separately from upstream.
 
 ### TVSpeech
 
 - **Source:** [Typhoon TVSpeech](https://huggingface.co/datasets/typhoon-ai/TVSpeech), `test` split.
 - **Attribution:** Typhoon Team / SCB 10X; Warit Sirichotedumrong and coauthors, *Typhoon ASR Real-time: FastConformer-Transducer for Thai Automatic Speech Recognition* (2026). [Technical report](https://arxiv.org/abs/2601.13044).
 - **Declared license:** Creative Commons Attribution (**CC BY**). The source card does not identify a license version; none is inferred here.
-- **Material here:** Reference transcripts, Typhoon predictions and measurements for 570 rows. References are preserved as recorded. The source card describes public YouTube media with manual Thai transcriptions; audio is not redistributed here.
+- **Material here:** Reference transcripts, Typhoon/OpenThai predictions and measurements for 570 rows. References are preserved as recorded. The source card describes public YouTube media with manual Thai transcriptions; audio is not redistributed here.
 
 ### LOTUSDIS
 
@@ -41,3 +41,11 @@ The optional serving container and Python dependencies are obtained separately a
 ## Additional scoring dependencies
 
 Thai WER uses [PyThaiNLP 5.3.5](https://pypi.org/project/pythainlp/5.3.5/) and its packaged Thai word list. Independent word-edit validation uses [JiWER 4.0.0](https://pypi.org/project/jiwer/4.0.0/) and RapidFuzz 4.0.1. Packages are downloaded separately; their own licenses apply. This benchmark's declared normalization and Thai segmentation profile are documented alongside the results.
+
+## OpenThai comparison checkpoint
+
+The additional model is [iApp Technology's OpenThai 2.1 ASR Offline](https://huggingface.co/iapp/OpenThai2.1-ASR-Offline-20261212), pinned at revision `dc71e78f9f5b7e216bae785a13dab3f11266dda7`, developed from Whisper large-v3-turbo. Model weights are downloaded separately and are not redistributed in this repository.
+
+The checkpoint uses the [OpenThai Community License 1.1](https://huggingface.co/iapp/OpenThai2.1-ASR-Offline-20261212/blob/dc71e78f9f5b7e216bae785a13dab3f11266dda7/LICENSE); model attribution and third-party materials are in its [NOTICE](https://huggingface.co/iapp/OpenThai2.1-ASR-Offline-20261212/blob/dc71e78f9f5b7e216bae785a13dab3f11266dda7/NOTICE). The license's evaluation permission is separate from its production/commercial terms. Benchmark outputs remain subject to the source datasets' terms; the model license states that outputs are not model derivatives and iApp claims no rights in them.
+
+Our OpenThai measurements use the same declared vLLM greedy CER/WER protocol as the saved comparisons. They do not reproduce the publisher's recommended Transformers beam-5 settings or replace the original benchmark data.
