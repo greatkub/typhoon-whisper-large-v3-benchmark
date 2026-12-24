@@ -1,104 +1,93 @@
 # Typhoon Whisper Large v3 Benchmark
 
-Understand how **`typhoon-ai/typhoon-whisper-large-v3`** performs on Thai speech, using our saved benchmark results and the exact clip selections needed to run the tests again.
+Compare **Typhoon Whisper Large v3** and **OpenAI Whisper Large v3** using word error rate (WER), saved predictions, and easy-to-follow explanations. We reuse our saved Thai runs and add **one lightweight, 100-clip English benchmark**.
 
-**We used 3 datasets and 2,591 selected clip rows.** OpenAI Whisper large-v3 was evaluated on two of those datasets. TVSpeech has a saved Typhoon result only.
-
-This repository includes the benchmark code, reference text, model predictions, timings, clip manifests, and beginner-friendly explanations. Audio and model weights are downloaded from their original sources when you run inference.
+**Coverage: 3 dataset sources, 4 test selections, 2 languages, and 2,691 selected rows.** Seven represented model runs contain **4,812 scored predictions**. TVSpeech has a Typhoon result only. This is the published selection count, not the total number of requests made during development.
 
 ## What is each benchmark for?
 
-| Dataset | Clips used | In everyday language | What it helps you check |
-|---|---:|---|---|
-| [FLEURS Thai](docs/benchmarks-explained.md#fleurs-a-broad-check-of-thai-transcription) | 1,021 — full Thai test split | People reading sentences aloud | General Thai recognition on relatively controlled read speech |
-| [TVSpeech](docs/benchmarks-explained.md#tvspeech-names-and-technical-terms-in-public-videos) | 570 — full test split | Thai speech from public YouTube videos, including finance, technology, and variety content | Real media speech, names, and specialized vocabulary |
-| [LOTUSDIS](docs/benchmarks-explained.md#lotusdis-a-harder-check-for-conversational-audio) | 1,000 sampled test clips | People talking in a meeting, recorded with different microphones and distances | Conversational speech, overlapping speakers, and difficult microphone conditions |
-| **Total** | **2,591** | Three different listening situations | A broader picture than one benchmark alone |
+| Selection | Clips | What it checks |
+|---|---:|---|
+| FLEURS Thai `th_th/test` | 1,021; full split | People reading Thai sentences: a general recognition baseline |
+| TVSpeech `test` | 570; full split | Thai public-video speech, names, and specialized vocabulary |
+| LOTUSDIS `test` sample | 1,000 | Conversation, overlapping voices, and different microphone conditions |
+| FLEURS English `en_us/test` sample | **100** | A quick English read-speech check; the upstream test split has 647 rows |
 
-These are **selected dataset rows**, not necessarily independent sentences, speakers, or conversations. LOTUSDIS includes different microphone recordings of speech. The earlier 100-clip FLEURS pilot and the LOTUSDIS diarization experiment do not add new datasets to this count.
+English adds a selection from FLEURS, not a fourth dataset source. Rows are not necessarily independent sentences, speakers, or meetings. [Learn what each benchmark measures](docs/benchmarks-explained.md).
 
-Start with [the plain-language benchmark guide](docs/benchmarks-explained.md), then [learn how to read the metrics](docs/metrics-and-methodology.md).
+## WER results
 
-## What did we find?
+**Lower WER means fewer word edits.** It counts substituted, deleted, and inserted words against the total reference words. It is not the percentage of completely correct sentences and can exceed 100% when many extra words appear.
 
-The table uses the **original shared normalized character error rate (CER)**. Lower means fewer character errors. For example, 10% CER is roughly 10 character edits per 100 reference characters; it is not a word-accuracy or meaning-understanding score.
+<!-- WER-SUMMARY:START -->
+| Test selection | Clips | Typhoon WER ↓ | OpenAI WER ↓ |
+|---|---:|---:|---:|
+| FLEURS Thai | 1,021 | 16.620% | 23.971% |
+| TVSpeech | 570 | 10.907% | Not available |
+| LOTUSDIS 1,000 | 1,000 | 59.735% | 78.778% |
+| FLEURS English · 100-clip smoke test | 100 | 94.562% | 4.000% |
 
-| Dataset | Typhoon Whisper large-v3 CER ↓ | OpenAI Whisper large-v3 CER ↓ | Interpretation |
-|---|---:|---:|---|
-| FLEURS Thai | 9.201% | 8.684% | OpenAI's point estimate is lower; the accuracy difference is inconclusive at 95% confidence |
-| TVSpeech | 5.797% | Not evaluated in our saved runs | Typhoon result only; no paired comparison |
-| LOTUSDIS, 1,000 clips | 49.223% | 60.745% | Typhoon has 18.97% lower relative CER on this sample; both still make many errors |
+In the 100 English clips, **94/100 Typhoon predictions contain Thai letters**, compared with 0/100 OpenAI predictions and 0/100 references. This describes the pinned checkpoint/backend in this run; it is not a blanket claim about every runtime or English use case.
+<!-- WER-SUMMARY:END -->
 
-The paired runs were recorded on **16 August 2026**, on **NVIDIA GB10 / DGX Spark**, served with **vLLM BF16**, using `language=th` and `temperature=0`. All **4,612 measured requests** across the five archived model runs succeeded. Warm-up requests are excluded from that count.
+[Read the full WER comparison](docs/wer-results.md) for S/D/I counts, confidence intervals, timing, and the English output-language observation.
 
-See [all saved accuracy, speed, confidence intervals, and microphone results](docs/results.md). There is no single winner across all speech conditions.
+Thai WER was calculated from our saved reference/prediction text: **no new Thai inference, and no conversion of CER percentages into WER**. The [original CER results](docs/results.md) remain available. Rankings can differ because word and character scores count different errors.
 
-## Explore the results without a GPU
+The scoring profile fixes **PyThaiNLP 5.3.5 / `newmm`**, its 62,101-word dictionary and hash, and Python 3.12 / Unicode 15.0.0 for Thai. English uses normalized whitespace tokens. Both use the same declared text normalization for references and predictions. JiWER cross-checks edit counts after this tokenization; it does not independently validate Thai linguistic boundaries. [How scoring works](docs/metrics-and-methodology.md).
 
-You only need Python 3.10 or newer to inspect and verify the archived data:
+## Verify the evidence without a GPU
 
 ```bash
 git clone https://github.com/greatkub/typhoon-whisper-large-v3-benchmark.git
 cd typhoon-whisper-large-v3-benchmark
-
-python3 scripts/summarize.py
-python3 scripts/verify_data.py
-python3 -m unittest discover -s tests -v
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements-wer.txt -r requirements-validation.txt
+make verify PYTHON=.venv/bin/python
 ```
 
-The verifier checks the saved artifacts, sample selections, reference hashes, paired comparisons, and recorded metrics. It does not download audio or call an ASR service.
+The checks read local files: hashes, selections, reference text, metrics, paired comparisons, WER profiles, and JiWER agreement. They do not call a transcription service.
 
-## Run a benchmark yourself
-
-Install the client dependencies and point the runner at an OpenAI-compatible transcription endpoint:
+To regenerate the human-readable WER tables:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+python3 scripts/summarize_wer.py
+python3 scripts/summarize_wer.py --check
+```
 
+See [reproduction commands](docs/reproduce.md) to recalculate WER from existing predictions.
+
+## Run the small English benchmark
+
+Install the inference client dependencies and use a ready OpenAI-compatible transcription endpoint:
+
+```bash
+.venv/bin/pip install -r requirements.txt
 .venv/bin/python benchmark/run.py \
-  --dataset fleurs \
-  --manifest data/manifests/fleurs-th.json \
+  --dataset fleurs-en --language en \
+  --manifest data/manifests/fleurs-en-us.json --samples 100 \
   --model typhoon-ai/typhoon-whisper-large-v3 \
   --api-base http://127.0.0.1:8000/v1 \
-  --output outputs/fleurs-th/typhoon-whisper-large-v3.json
+  --output outputs/english/typhoon-whisper-large-v3.json
 ```
 
-Use `--dataset tvspeech --manifest data/manifests/tvspeech.json` for TVSpeech, or `--dataset lotusdis --manifest data/manifests/lotusdis-1000.json` for LOTUSDIS.
+Run OpenAI separately on the same manifest, changing `--model` to `openai/whisper-large-v3` and choosing a new output filename. [The English protocol](docs/english-benchmark-protocol.md) explains this 100-clip selection and its provenance. The saved Typhoon subset comes from an earlier completed larger run; its predictions and timings were retained unchanged. OpenAI was run on the same 100 selected clips.
 
-To run all three selections against one model:
-
-```bash
-.venv/bin/python scripts/run_suite.py \
-  --model typhoon-ai/typhoon-whisper-large-v3 \
-  --output-dir outputs/typhoon
-```
-
-See [the complete reproduction guide](docs/reproduce.md) for optional local Docker serving, switching to OpenAI Whisper large-v3, and making a fair paired comparison. New runs go into `outputs/`; the archived measurements remain available for reference.
-
-## What is included?
+## Where are the files?
 
 ```text
-benchmark/              Runners, the shared scorer, and paired comparison tools
-data/manifests/         Exact dataset row order, recovered revisions, reference hashes
-data/results/           Five saved model runs, paired comparisons, LOTUSDIS breakdowns
-docs/                   Dataset explanations, full results, methodology, provenance
-scripts/                Summarize, verify, or run the three-dataset suite
-tests/                  Offline checks for scoring and valid comparisons
+data/results/       Original five Thai inference runs and CER comparisons
+data/runs/          Published 100-clip English pair and environment records
+data/manifests/     Exact row selections, revisions, and reference hashes
+data/derived/       WER tokens, S/D/I, paired statistics, and validation
+benchmark/          Inference and scoring tools
+docs/               Results, explanations, reproduction, and provenance
 ```
 
-Full predictions and references are in each result file's `samples` array. Its `summary` contains the original aggregate measurements. The archived full result files are copied unchanged from the original project; only filenames and directory organization changed. LOTUSDIS analysis files have their `source` paths updated to this repository.
+New experiments go in `outputs/`. No audio or model weights are bundled; inference downloads audio from the original dataset sources. [Data provenance](docs/data-provenance.md) records the original Thai archive, the English subset, and pinned revisions.
 
-## Read the results fairly
-
-- CER measures text differences. Number formatting can affect it even when spoken meaning is similar.
-- Speed measurements are sequential request timings after warm-up. They do not establish concurrent throughput or live streaming latency.
-- LOTUSDIS here is a sample of 1,000 out of 27,580 test rows, evaluated clip by clip. It does not establish full-meeting speaker attribution quality.
-- A later experimental normalizer produced a different Typhoon FLEURS score. It had no paired OpenAI result and is not used in the comparison above.
-- Historical result files did not record model revisions or a complete environment lock. Dataset revisions were recovered from the local cache; reference hashes help detect a different dataset snapshot. New runs may differ from the archived numbers.
+The English test is a small read-speech check, not a broad English meeting evaluation. LOTUSDIS here measures clip transcription, not full-meeting diarization. Timing on a shared host is observational rather than a concurrent-load or streaming benchmark. Related clips and the retrospective Thai WER profile also limit how broadly the results apply.
 
 ## Sources and licenses
 
-The benchmark code and documentation use the [MIT License](LICENSE). Dataset-derived material retains its original terms: FLEURS **CC BY 4.0**, LOTUSDIS **CC BY-SA 4.0**, and TVSpeech **CC BY, with version unspecified by its source card**. These terms are not replaced by the software license.
-
-See [data provenance and citations](docs/data-provenance.md) and [third-party notices](THIRD_PARTY_NOTICES.md). This is an independent benchmark repository; the linked upstream projects maintain the models and source datasets.
+Code and prose use [MIT](LICENSE). Dataset material keeps its upstream terms: FLEURS **CC BY 4.0**, LOTUSDIS **CC BY-SA 4.0**, and TVSpeech **CC BY, version unspecified by its source card**. See [third-party notices](THIRD_PARTY_NOTICES.md) and [dataset attribution](docs/data-provenance.md).

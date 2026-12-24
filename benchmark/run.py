@@ -14,7 +14,7 @@ import wave
 from pathlib import Path
 from typing import Any
 
-from manifests import DATASETS, load_manifest, validate_references
+from manifests import DATASETS, load_manifest, resolve_language, validate_references
 from scoring import NORMALIZATION, edit_distance, normalize_raw, normalize_thai, percentile, score_rows
 
 
@@ -24,7 +24,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", required=True)
     parser.add_argument("--dataset", choices=DATASETS, default="fleurs")
     parser.add_argument("--manifest", type=Path, help="Exact saved selection; recommended for comparable runs")
-    parser.add_argument("--samples", type=int, help="Defaults to manifest count, or 100 without a manifest")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--samples", type=int, help="Defaults to manifest count, or 100 without a manifest")
+    selection.add_argument("--all-samples", action="store_true", help="Use the complete test split; with a manifest, require that it covers the full split")
+    parser.add_argument("--language", choices=("th", "en"), help="Defaults to the selected dataset's language; conflicting hints are rejected")
     parser.add_argument("--seed", type=int, help="Defaults to manifest seed, or 20260816")
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--timeout", type=float, default=300)
@@ -51,13 +54,13 @@ def wav_duration_seconds(item: dict[str, Any]) -> float:
 
 
 def transcribe(session: Any, api_base: str, model: str, item: dict[str, Any],
-               timeout: float) -> tuple[str, float]:
+               timeout: float, *, language: str = "th") -> tuple[str, float]:
     filename, payload = audio_payload(item)
     start = time.perf_counter()
     response = session.post(
         f"{api_base.rstrip('/')}/audio/transcriptions",
         files={"file": (filename, payload, "application/octet-stream")},
-        data={"model": model, "language": "th", "response_format": "json", "temperature": "0"},
+        data={"model": model, "language": language, "response_format": "json", "temperature": "0"},
         timeout=timeout,
     )
     latency = time.perf_counter() - start
@@ -75,6 +78,7 @@ def main() -> None:
     if args.warmup < 0 or not math.isfinite(args.timeout) or args.timeout <= 0 or (args.samples is not None and args.samples < 1):
         raise SystemExit("--warmup must be nonnegative; --timeout and --samples must be positive")
     try:
+        language = resolve_language(args.dataset, args.language)
         manifest = load_manifest(args.manifest, args.dataset, samples=args.samples, seed=args.seed) if args.manifest else None
     except (ValueError, OSError) as error:
         raise SystemExit(str(error)) from error
@@ -91,17 +95,20 @@ def main() -> None:
     if revision:
         kwargs["revision"] = revision
     dataset = load_dataset(dataset_id, dataset_config, **kwargs).cast_column("audio", Audio(decode=False))
-    reference_key = "transcription" if args.dataset == "fleurs" else "sentence"
+    is_fleurs = dataset_id == "google/fleurs"
+    reference_key = "transcription" if is_fleurs else "sentence"
     if manifest:
         try:
             load_manifest(args.manifest, args.dataset, dataset_size=len(dataset))
             validate_references(dataset, manifest, reference_key)
         except ValueError as error:
             raise SystemExit(str(error)) from error
+        if args.all_samples and len(manifest["indices"]) != len(dataset):
+            raise SystemExit("--all-samples requires a manifest covering the complete test split")
         indices, seed = manifest["indices"], manifest["seed"]
     else:
         seed = args.seed if args.seed is not None else 20260816
-        samples = args.samples if args.samples is not None else 100
+        samples = len(dataset) if args.all_samples else args.samples if args.samples is not None else 100
         if samples > len(dataset):
             raise SystemExit(f"Requested {samples} rows but {dataset_id} has {len(dataset)}")
         indices = list(range(len(dataset)))
@@ -112,11 +119,11 @@ def main() -> None:
         session.headers["Authorization"] = f"Bearer {os.environ['OPENAI_API_KEY']}"
     # These warm-up requests are excluded from the recorded request time.
     for index in indices[:args.warmup]:
-        transcribe(session, args.api_base, args.model, dataset[index], args.timeout)
+        transcribe(session, args.api_base, args.model, dataset[index], args.timeout, language=language)
     rows: list[dict[str, Any]] = []
     for position, index in enumerate(indices, start=1):
         item = dataset[index]
-        duration = (float(item["num_samples"]) / 16000 if args.dataset == "fleurs"
+        duration = (float(item["num_samples"]) / 16000 if is_fleurs
                     else float(item["duration"]) if args.dataset == "lotusdis"
                     else wav_duration_seconds(item))
         row: dict[str, Any] = {
@@ -126,7 +133,7 @@ def main() -> None:
         if args.dataset == "lotusdis":
             row.update(speaker_id=item["speaker_id"], mic=item["mic"])
         try:
-            hypothesis, latency = transcribe(session, args.api_base, args.model, item, args.timeout)
+            hypothesis, latency = transcribe(session, args.api_base, args.model, item, args.timeout, language=language)
             row.update(hypothesis=hypothesis, latency_seconds=latency)
         except Exception as error:
             row["error"] = f"{type(error).__name__}: {error}"
@@ -138,6 +145,7 @@ def main() -> None:
         "model": args.model, "seed": seed, "requested_samples": len(indices),
         "successful_samples": len(successful), "failed_samples": len(rows) - len(successful),
         "normalization": NORMALIZATION,
+        "language": language,
     }
     if successful:
         summary.update(score_rows(successful))

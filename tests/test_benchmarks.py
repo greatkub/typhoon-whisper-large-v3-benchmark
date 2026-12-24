@@ -12,11 +12,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmark"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from compare import compare_payloads, validated_rows
 from manifests import load_manifest, validate_references
 from scoring import NORMALIZATION, edit_distance, normalize_raw, normalize_thai, percentile, score_rows
 from run import main as run_main
+from prepare_manifest import main as prepare_manifest_main
 
 
 def result(model="candidate"):
@@ -87,6 +89,22 @@ class ComparisonTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 compare_payloads(candidate, result("baseline"), bootstrap_iterations=1)
 
+    def test_language_metadata_respects_configuration_and_legacy_thai(self):
+        candidate = result()
+        candidate["summary"]["language"] = "th"
+        compare_payloads(candidate, result("baseline"), bootstrap_iterations=1)
+        for language in ("en", "unknown", None):
+            candidate["summary"]["language"] = language
+            with self.subTest(language=language), self.assertRaises(ValueError):
+                compare_payloads(candidate, result("baseline"), bootstrap_iterations=1)
+        english, baseline = result(), result("baseline")
+        for payload in (english, baseline):
+            payload["summary"].update(dataset_config="en_us", language="en")
+        compare_payloads(english, baseline, bootstrap_iterations=1)
+        baseline["summary"]["language"] = "th"
+        with self.assertRaises(ValueError):
+            compare_payloads(english, baseline, bootstrap_iterations=1)
+
     def test_rejects_subset_order_duplicates_reference_duration_and_failures(self):
         mutations = [
             lambda x: x["samples"].pop(),
@@ -116,11 +134,11 @@ class ManifestTests(unittest.TestCase):
                 "sample_count": 2, "indices": [3, 1], "dataset_revision": "revision",
                 "reference_sha256": [hashlib.sha256(s.encode()).hexdigest() for s in ("first", "second")]}
 
-    def load(self, data, **kwargs):
+    def load(self, data, dataset="fleurs", **kwargs):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "manifest.json"
             path.write_text(json.dumps(data), encoding="utf-8")
-            return load_manifest(path, "fleurs", **kwargs)
+            return load_manifest(path, dataset, **kwargs)
 
     def test_valid_selection_preserves_order(self):
         self.assertEqual(self.load(self.manifest(), samples=2, seed=20260816, dataset_size=4)["indices"], [3, 1])
@@ -144,6 +162,17 @@ class ManifestTests(unittest.TestCase):
         data[1]["text"] = "changed upstream"
         with self.assertRaisesRegex(ValueError, "index 1"):
             validate_references(data, self.manifest(), "text")
+
+    def test_english_manifest_has_distinct_configuration_and_language(self):
+        manifest = self.manifest()
+        manifest.update(dataset_config="en_us", language="en")
+        self.assertEqual(self.load(manifest, dataset="fleurs-en")["language"], "en")
+        with self.assertRaises(ValueError):
+            self.load(manifest, dataset="fleurs")
+        for language in ("th", None, "unknown"):
+            manifest["language"] = language
+            with self.subTest(language=language), self.assertRaises(ValueError):
+                self.load(manifest, dataset="fleurs-en")
 
 
 class RunnerTests(unittest.TestCase):
@@ -190,15 +219,15 @@ class RunnerTests(unittest.TestCase):
             "datasets": types.SimpleNamespace(Audio=lambda **kwargs: None, load_dataset=load_dataset),
         }
 
-    def invoke(self, dataset="fleurs"):
-        manifest = ManifestTests().manifest()
+    def invoke(self, dataset="fleurs", *, extra_args=(), manifest=None):
+        manifest = ManifestTests().manifest() if manifest is None else manifest
         identities = {"fleurs": ("google/fleurs", "th_th"), "tvspeech": ("typhoon-ai/TVSpeech", None),
-                      "lotusdis": ("nectec/LOTUSDIS", None)}
+                      "lotusdis": ("nectec/LOTUSDIS", None), "fleurs-en": ("google/fleurs", "en_us")}
         manifest["dataset"], manifest["dataset_config"] = identities[dataset]
         path = self.root / "manifest.json"
         path.write_text(json.dumps(manifest), encoding="utf-8")
         output = self.root / (dataset + ".json")
-        argv = ["run.py", "--dataset", dataset, "--manifest", str(path), "--model", "candidate", "--output", str(output)]
+        argv = ["run.py", "--dataset", dataset, "--manifest", str(path), "--model", "candidate", "--output", str(output), *extra_args]
         with patch.dict(sys.modules, self.modules), patch.object(sys, "argv", argv), patch("sys.stdout", io.StringIO()), patch("run.time.perf_counter", side_effect=range(100)):
             run_main()
         return json.loads(output.read_text())
@@ -214,6 +243,7 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(summary["total_request_seconds"], 2)
                 self.assertEqual(summary["successful_samples"], 2)
                 self.assertEqual(summary["dataset_revision"], "revision")
+                self.assertEqual(summary["language"], "th")
                 self.assertEqual(self.loads[-1][1]["revision"], "revision")
                 self.assertEqual(self.calls[-1][1]["data"]["language"], "th")
                 self.assertEqual(self.calls[-1][1]["data"]["temperature"], "0")
@@ -226,6 +256,73 @@ class RunnerTests(unittest.TestCase):
             self.invoke()
         self.assertEqual(self.calls, [])
         self.assertEqual(self.sessions, [])
+
+    def test_english_full_manifest_selects_en_us_and_sends_english_hint(self):
+        manifest = ManifestTests().manifest()
+        manifest.update(language="en", sample_count=4, indices=[3, 1, 0, 2],
+                        reference_sha256=[hashlib.sha256(text.encode()).hexdigest()
+                                          for text in ("first", "second", "unused", "unused")])
+        payload = self.invoke("fleurs-en", extra_args=("--language", "en", "--all-samples"), manifest=manifest)
+        summary = payload["summary"]
+        self.assertEqual(self.loads[-1][0], ("google/fleurs", "en_us"))
+        self.assertEqual(summary["language"], "en")
+        self.assertEqual(summary["successful_samples"], 4)
+        self.assertEqual(summary["total_audio_seconds"], 8)
+        self.assertEqual(summary["normalization"], NORMALIZATION)
+        self.assertEqual(len(self.calls), 6)
+        self.assertTrue(all(call[1]["data"]["language"] == "en" for call in self.calls))
+
+    def test_english_language_is_inferred_without_explicit_hint(self):
+        payload = self.invoke("fleurs-en")
+        self.assertEqual(payload["summary"]["language"], "en")
+        self.assertEqual(self.calls[-1][1]["data"]["language"], "en")
+
+    def test_conflicting_language_or_partial_all_samples_stops_requests(self):
+        for dataset, extra in (("fleurs", ("--language", "en")),
+                               ("fleurs-en", ("--language", "th")),
+                               ("fleurs-en", ("--all-samples",))):
+            with self.subTest(dataset=dataset, extra=extra), self.assertRaises(SystemExit):
+                self.invoke(dataset, extra_args=extra)
+        self.assertEqual(self.calls, [])
+
+    def test_existing_output_is_never_silently_replaced(self):
+        self.invoke("fleurs-en")
+        calls_before = len(self.calls)
+        with self.assertRaisesRegex(SystemExit, "Output exists"):
+            self.invoke("fleurs-en")
+        self.assertEqual(len(self.calls), calls_before)
+
+
+class PrepareManifestTests(unittest.TestCase):
+    def test_prepares_pinned_full_english_split_and_refuses_output_collision(self):
+        class FakeDataset(list):
+            def cast_column(self, *args):
+                return self
+
+        references = ["A first sentence.", "Another sentence."]
+        loads = []
+
+        def load_dataset(*args, **kwargs):
+            loads.append((args, kwargs))
+            return FakeDataset([{"transcription": text} for text in references])
+
+        module = types.SimpleNamespace(Audio=lambda **kwargs: None, load_dataset=load_dataset)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "english.json"
+            argv = ["prepare_manifest.py", "--dataset", "fleurs-en", "--dataset-revision", "a" * 40,
+                    "--all-samples", "--output", str(path)]
+            with patch.dict(sys.modules, {"datasets": module}), patch.object(sys, "argv", argv), patch("sys.stdout", io.StringIO()):
+                prepare_manifest_main()
+                manifest = load_manifest(path, "fleurs-en", dataset_size=2)
+                self.assertEqual(manifest["sample_count"], 2)
+                self.assertEqual(set(manifest["indices"]), {0, 1})
+                self.assertEqual(manifest["language"], "en")
+                self.assertEqual(loads[0], (("google/fleurs", "en_us"), {"split": "test", "revision": "a" * 40}))
+                self.assertEqual(manifest["reference_sha256"], [hashlib.sha256(references[i].encode()).hexdigest()
+                                                               for i in manifest["indices"]])
+                with patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit):
+                    prepare_manifest_main()
+                self.assertEqual(len(loads), 1)
 
 
 if __name__ == "__main__":

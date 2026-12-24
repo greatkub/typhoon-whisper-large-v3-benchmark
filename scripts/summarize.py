@@ -15,7 +15,8 @@ def load(path: Path) -> dict:
 
 
 def render() -> str:
-    lines = ['# Saved benchmark results', '',
+    lines = ['# Archived Thai CER benchmark results', '',
+        'The new Thai/English WER evidence is in [the WER report](wer-results.md). This page preserves the original five-run Thai CER archive separately.', '',
         'Generated from archived JSON with `python3 scripts/summarize.py --output docs/results.md`. No inference is run.', '',
         '**3 datasets, 2,591 selected rows, 5 model runs, 4,612 successful measured requests.** Rows are not necessarily independent sentences, speakers, or conversations.', '',
         'CER and latency are better when lower; processing speed is better when higher. The original normalized CER uses NFKC/lowercase and retains Unicode letters, marks, and numbers. It does not canonicalize number spelling.', '',

@@ -29,6 +29,8 @@ services:
       - bfloat16
       - --max-num-seqs
       - "1"
+      - --max-num-batched-tokens
+      - "2048"
       - --gpu-memory-utilization
       - ${GPU_MEMORY_UTILIZATION:-0.80}
     deploy:

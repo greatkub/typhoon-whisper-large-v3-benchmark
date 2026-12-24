@@ -1,0 +1,38 @@
+{
+  "scope": "Source/config inspection, not a captured decoder trace for every request",
+  "vllm_version": "0.21.0+2325b6f0.dev",
+  "request_language": "en",
+  "task": "transcribe",
+  "english_decoder_prefix": "<|startoftranscript|><|en|><|transcribe|><|notimestamps|>",
+  "english_prefix_token_ids": [
+    50258,
+    50259,
+    50360,
+    50364
+  ],
+  "thai_language_token_id": 50289,
+  "typhoon_config_forced_decoder_ids": null,
+  "typhoon_generation_config_forced_decoder_ids": [
+    [
+      1,
+      null
+    ],
+    [
+      2,
+      50360
+    ]
+  ],
+  "observation": [
+    {
+      "model": "typhoon-ai/typhoon-whisper-large-v3",
+      "samples": 100,
+      "hypotheses_containing_thai_letters": 94
+    },
+    {
+      "model": "openai/whisper-large-v3",
+      "samples": 100,
+      "hypotheses_containing_thai_letters": 0
+    }
+  ],
+  "interpretation": "No English-language routing bug identified in source/config inspection. Results describe the pinned checkpoint/backend/profile, not all possible inference configurations. Thai-letter detection alone is not proof of translation."
+}

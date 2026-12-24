@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import random
 import re
 import sys
 from urllib.parse import unquote, urlsplit
@@ -36,7 +37,7 @@ def same(actual, expected, label: str) -> None:
         for key in expected:
             same(actual[key], expected[key], f'{label}.{key}')
     elif isinstance(expected, float):
-        check(isinstance(actual, (int, float)) and math.isclose(actual, expected, rel_tol=1e-10, abs_tol=1e-12), f'{label}: {actual} != {expected}')
+        check(isinstance(actual, (int, float)) and math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-12), f'{label}: {actual} != {expected}')
     elif isinstance(expected, list):
         check(isinstance(actual, list) and len(actual) == len(expected), f'{label}: list mismatch')
         for i, (a, b) in enumerate(zip(actual, expected)):
@@ -53,14 +54,13 @@ def verify_hashes() -> None:
         check(path.is_file(), f'Missing artifact: {name}')
         check(hashlib.sha256(path.read_bytes()).hexdigest() == digest, f'Artifact checksum mismatch: {name}')
         recorded.add(name)
-    actual = {str(path.relative_to(ROOT)) for path in (ROOT / 'data').rglob('*.json')}
-    check(recorded == actual, 'Data JSON inventory differs from ARTIFACTS.sha256')
+    actual = {str(path.relative_to(ROOT)) for path in (ROOT / 'data').rglob('*')
+              if path.is_file() and path.name != 'ARTIFACTS.sha256'}
+    check(recorded == actual, 'Data file inventory differs from ARTIFACTS.sha256')
 
 
 def verify_links() -> None:
-    for source in ROOT.rglob('*.md'):
-        if '.git' in source.parts:
-            continue
+    for source in [*ROOT.glob('*.md'), *(ROOT / 'docs').rglob('*.md')]:
         for target in re.findall(r'\[[^\]]+\]\(([^)]+)\)', source.read_text(encoding='utf-8')):
             url = urlsplit(target)
             if url.scheme or url.netloc:
@@ -71,6 +71,81 @@ def verify_links() -> None:
                 headings = re.findall(r'^#{1,6}\s+(.+)$', destination.read_text(encoding='utf-8'), flags=re.M)
                 anchors = {re.sub(r'[^\w\- ]', '', h.lower()).replace(' ', '-') for h in headings}
                 check(unquote(url.fragment) in anchors, f'Broken heading link in {source.relative_to(ROOT)}: {target}')
+
+
+def verify_english() -> tuple[int, int]:
+    """Validate the light English selection independently of Thai history."""
+    folder = ROOT / 'data/runs/2026-12-24/fleurs-en-us'
+    manifest = load_manifest(ROOT / 'data/manifests/fleurs-en-us.json', 'fleurs-en', dataset_size=647)
+    same(manifest['sample_count'], 100, 'English manifest count')
+    same(manifest['seed'], 20260816, 'English selection seed')
+    expected_indices = list(range(647))
+    random.Random(manifest['seed']).shuffle(expected_indices)
+    same(manifest['indices'], expected_indices[:100], 'English exact seeded random 100-clip prefix')
+    same(manifest.get('language'), 'en', 'English manifest language')
+    same(manifest.get('dataset_revision'), '70bb2e84b976b7e960aa89f1c648e09c59f894dd', 'English pinned dataset revision')
+    environment = json.loads((folder / 'environment.json').read_text(encoding='utf-8'))
+    for key in ['dataset', 'dataset_config', 'dataset_split', 'dataset_revision', 'language']:
+        same(environment.get(key), manifest.get(key), f'English environment {key}')
+    same(environment.get('run_date_bangkok'), '2026-12-24', 'English run date')
+    same(environment.get('selected_samples'), 100, 'English environment selection count')
+    same(environment.get('upstream_test_samples'), 647, 'English upstream test split size')
+    same(environment.get('selection_manifest'), 'data/manifests/fleurs-en-us.json', 'English environment manifest')
+    same(environment.get('temperature'), 0, 'English decoding temperature')
+    same(environment.get('response_format'), 'json', 'English response format')
+    same(environment.get('warmup_requests_per_model'), 2, 'English warm-up count')
+    expected_revisions = {
+        'typhoon-ai/typhoon-whisper-large-v3': '748e8a418697d5920e62bced10590072dce90da5',
+        'openai/whisper-large-v3': '06f233fe06e710322aca913c1bc4249a0d71fce1',
+    }
+    model_entries = environment.get('models')
+    check(isinstance(model_entries, list) and len(model_entries) == 2, 'English environment needs both model revisions')
+    same({entry['model']: entry['revision'] for entry in model_entries}, expected_revisions, 'English model revisions')
+    same(environment['hardware'].get('gpu'), 'NVIDIA GB10', 'English hardware')
+    same(environment['serving'].get('dtype'), 'bfloat16', 'English serving dtype')
+    for key in ['image_id', 'python', 'torch', 'cuda', 'vllm']:
+        check(isinstance(environment['serving'].get(key), str) and environment['serving'][key], f'English serving {key} missing')
+    same(environment['wer_scoring'].get('python'), '3.12.3', 'English WER Python provenance')
+    same(environment['wer_scoring'].get('unicode'), '15.0.0', 'English WER Unicode provenance')
+    same(environment['wer_scoring'].get('pythainlp'), '5.3.5', 'English WER dependency provenance')
+    status = json.loads((folder / 'execution-status.json').read_text(encoding='utf-8'))
+    same(status.get('stage'), 'both-models-complete', 'English execution status')
+    check((folder / 'client-requirements.lock.txt').is_file(), 'English client dependency lock is missing')
+    runs = {}
+    for filename, model in [('typhoon-whisper-large-v3.json', 'typhoon-ai/typhoon-whisper-large-v3'),
+                            ('openai-whisper-large-v3.json', 'openai/whisper-large-v3')]:
+        print(f'Checking English light selection/{filename} ...', flush=True)
+        payload = json.loads((folder / filename).read_text(encoding='utf-8'))
+        summary, rows = payload['summary'], payload['samples']
+        same(summary['model'], model, f'English {filename} model')
+        for key in ['dataset', 'dataset_config', 'dataset_split', 'dataset_revision', 'seed', 'language']:
+            same(summary.get(key), manifest.get(key), f'English {filename} {key}')
+        for key, expected in [('requested_samples', 100), ('successful_samples', 100), ('failed_samples', 0)]:
+            same(summary.get(key), expected, f'English {filename} {key}')
+        same([row['dataset_index'] for row in rows], manifest['indices'], f'English {filename} exact ordering')
+        same([row['position'] for row in rows], list(range(1, 101)), f'English {filename} positions')
+        same([hashlib.sha256(row['reference'].encode('utf-8')).hexdigest() for row in rows],
+             manifest['reference_sha256'], f'English {filename} references')
+        computed, _ = compare.validated_rows(payload)
+        for key in ['total_audio_seconds', 'total_request_seconds', 'raw_cer', 'normalized_cer',
+                    'latency_p50_seconds', 'latency_p95_seconds', 'real_time_factor', 'audio_seconds_per_wall_second']:
+            same(computed[key], summary[key], f'English {filename} {key}')
+        runs[model] = payload
+        if model == 'typhoon-ai/typhoon-whisper-large-v3':
+            provenance = payload.get('selection_provenance', {})
+            same(provenance.get('method'), 'first_100_rows_of_completed_647_row_run', 'Typhoon English selection provenance')
+            same(provenance.get('parent_samples'), 647, 'Typhoon English parent sample count')
+            check(isinstance(provenance.get('parent_result_sha256'), str)
+                  and re.fullmatch(r'[0-9a-f]{64}', provenance['parent_result_sha256']) is not None,
+                  'Typhoon English parent hash is missing or malformed')
+    print('Checking English paired CER statistics (10,000 bootstrap iterations) ...', flush=True)
+    saved = json.loads((folder / 'comparison.json').read_text(encoding='utf-8'))
+    same(saved.get('bootstrap_iterations'), 10000, 'English bootstrap iterations')
+    same(saved.get('bootstrap_seed'), 20260816, 'English bootstrap seed')
+    computed = compare.compare_payloads(runs['typhoon-ai/typhoon-whisper-large-v3'], runs['openai/whisper-large-v3'],
+                                        bootstrap_iterations=10000, seed=20260816)
+    same(computed, saved, 'English paired CER comparison')
+    return manifest['sample_count'], sum(run['summary']['successful_samples'] for run in runs.values())
 
 
 def main() -> None:
@@ -124,9 +199,12 @@ def main() -> None:
                 same(computed[key], saved[key], f'{slug} comparison {key}')
     same(rows_total, 2591, 'Selected rows')
     same(requests, 4612, 'Measured requests')
+    english_rows, english_predictions = verify_english()
+    same(rows_total + english_rows, 2691, 'All selected dataset/language rows')
+    same(requests + english_predictions, 4812, 'All represented model predictions')
     check((ROOT / 'docs/results.md').read_text(encoding='utf-8') == render(), 'docs/results.md differs from archived JSON; regenerate it')
     verify_links()
-    print('Verified: 3 datasets, 2,591 rows, 5 model runs, 4,612 requests, 2 paired comparisons, data hashes, and documentation links.')
+    print('Verified: 3 source datasets / 4 dataset-language selections, 2,691 selected rows, 4,812 represented model predictions, paired CER statistics, pinned English 100-clip provenance, data hashes, and documentation links.')
 
 
 if __name__ == '__main__':

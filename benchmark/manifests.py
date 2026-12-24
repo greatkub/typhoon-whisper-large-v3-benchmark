@@ -10,9 +10,19 @@ from typing import Any
 
 DATASETS = {
     "fleurs": ("google/fleurs", "th_th", "test"),
+    "fleurs-en": ("google/fleurs", "en_us", "test"),
     "tvspeech": ("typhoon-ai/TVSpeech", None, "test"),
     "lotusdis": ("nectec/LOTUSDIS", None, "test"),
 }
+DATASET_LANGUAGES = {"fleurs": "th", "fleurs-en": "en", "tvspeech": "th", "lotusdis": "th"}
+
+
+def resolve_language(dataset: str, requested: str | None = None) -> str:
+    """Use the selection's language and reject a conflicting decoding hint."""
+    expected = DATASET_LANGUAGES[dataset]
+    if requested is not None and requested != expected:
+        raise ValueError(f"Language {requested!r} does not match {dataset} ({expected!r})")
+    return expected
 
 
 def load_manifest(path: Path, dataset: str, *, samples: int | None = None,
@@ -24,6 +34,8 @@ def load_manifest(path: Path, dataset: str, *, samples: int | None = None,
     actual = tuple(manifest.get(k) for k in ("dataset", "dataset_config", "dataset_split"))
     if actual != expected:
         raise ValueError(f"Manifest dataset/config/split {actual!r} does not match {expected!r}")
+    if "language" in manifest and manifest["language"] != DATASET_LANGUAGES[dataset]:
+        raise ValueError("Manifest language does not match its dataset/configuration")
     indices = manifest.get("indices")
     if not isinstance(indices, list) or not indices:
         raise ValueError("Manifest indices must be a nonempty list")

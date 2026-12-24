@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "artifact_type": "independent-word-edit-distance-validation",
+  "libraries": {
+    "jiwer": "4.0.0",
+    "rapidfuzz": "4.0.1"
+  },
+  "numeric_tolerance": {
+    "relative": 1e-12,
+    "absolute": 1e-12
+  },
+  "scope": "JiWER checks edit distances AFTER the declared tokenizer has produced reference/hypothesis words; this is not independent linguistic validation of Thai word boundaries.",
+  "comparison_policy": "Compare total word edit distance (S+D+I), reference word counts, and corpus WER. Equally optimal alignments may have different S/D/I decompositions because tie-breaking differs.",
+  "empty_reference_policy": "Per-row checks compare edit counts, not zero-reference WER conventions; every insertion contributes to corpus errors.",
+  "corpus_policy": "JiWER processes a list of per-utterance strings; word alignment never crosses utterance boundaries.",
+  "files": [
+    {
+      "file": "data/derived/wer-thai/fleurs-th-openai-whisper-large-v3.json",
+      "sha256": "05cccb2bed06c3cc53b740e9827baa90a911815a7b86a17cb3f65ca45615e04a",
+      "model": "openai/whisper-large-v3",
+      "language": "th",
+      "samples": 1021,
+      "reference_words": 26624,
+      "hypothesis_words": 28527,
+      "errors": 6382,
+      "wer": 0.23970853365384615,
+      "scoring_profile_sha256": "94e4e1c59cc9f0566950565b8e52821a895f3d9102073ba8a5137f15f1797037",
+      "row_distance_checks": 1021,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-thai/fleurs-th-typhoon-whisper-large-v3.json",
+      "sha256": "55149d104fd0e1517d1d93ccb751d6de075dc472450cd967255849eb5f55987b",
+      "model": "typhoon-ai/typhoon-whisper-large-v3",
+      "language": "th",
+      "samples": 1021,
+      "reference_words": 26624,
+      "hypothesis_words": 28121,
+      "errors": 4425,
+      "wer": 0.16620342548076922,
+      "scoring_profile_sha256": "94e4e1c59cc9f0566950565b8e52821a895f3d9102073ba8a5137f15f1797037",
+      "row_distance_checks": 1021,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-thai/lotusdis-1000-openai-whisper-large-v3.json",
+      "sha256": "15e77786993e411f5962bf977b0a5e9ccd740d429fed8ee2c24fab06e86345a6",
+      "model": "openai/whisper-large-v3",
+      "language": "th",
+      "samples": 1000,
+      "reference_words": 6564,
+      "hypothesis_words": 6457,
+      "errors": 5171,
+      "wer": 0.7877818403412553,
+      "scoring_profile_sha256": "94e4e1c59cc9f0566950565b8e52821a895f3d9102073ba8a5137f15f1797037",
+      "row_distance_checks": 1000,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-thai/lotusdis-1000-typhoon-whisper-large-v3.json",
+      "sha256": "7dde19a9f17ffa2c99d0c8bc16bfe06b9e36229727d8250ba979e1c518d05df2",
+      "model": "typhoon-ai/typhoon-whisper-large-v3",
+      "language": "th",
+      "samples": 1000,
+      "reference_words": 6564,
+      "hypothesis_words": 5903,
+      "errors": 3921,
+      "wer": 0.5973491773308958,
+      "scoring_profile_sha256": "94e4e1c59cc9f0566950565b8e52821a895f3d9102073ba8a5137f15f1797037",
+      "row_distance_checks": 1000,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-thai/tvspeech-typhoon-whisper-large-v3.json",
+      "sha256": "62b3a194504ecbf435b9881162eaba2e6affaff75d93bb519581b479b88ab46f",
+      "model": "typhoon-ai/typhoon-whisper-large-v3",
+      "language": "th",
+      "samples": 570,
+      "reference_words": 36563,
+      "hypothesis_words": 37092,
+      "errors": 3988,
+      "wer": 0.10907201269042474,
+      "scoring_profile_sha256": "94e4e1c59cc9f0566950565b8e52821a895f3d9102073ba8a5137f15f1797037",
+      "row_distance_checks": 570,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-english/fleurs-en-openai-whisper-large-v3.json",
+      "sha256": "60eb2e8939026bd5f828133e5c411da05f9bff9c9e4fe310bb45d81ce3aa1e72",
+      "model": "openai/whisper-large-v3",
+      "language": "en",
+      "samples": 100,
+      "reference_words": 2225,
+      "hypothesis_words": 2214,
+      "errors": 89,
+      "wer": 0.04,
+      "scoring_profile_sha256": "8ee27db971248938ea7982b8238461672358858fb9f5a845623d5f8f885276aa",
+      "row_distance_checks": 100,
+      "corpus_distance_check": "passed"
+    },
+    {
+      "file": "data/derived/wer-english/fleurs-en-typhoon-whisper-large-v3.json",
+      "sha256": "03fd8d72902322c0855821da8ef8545e6ec56e189509c5865d623a5b2f7c87e6",
+      "model": "typhoon-ai/typhoon-whisper-large-v3",
+      "language": "en",
+      "samples": 100,
+      "reference_words": 2225,
+      "hypothesis_words": 1049,
+      "errors": 2104,
+      "wer": 0.9456179775280898,
+      "scoring_profile_sha256": "8ee27db971248938ea7982b8238461672358858fb9f5a845623d5f8f885276aa",
+      "row_distance_checks": 100,
+      "corpus_distance_check": "passed"
+    }
+  ],
+  "validated_files": 7,
+  "validated_rows": 4812,
+  "english_included": true,
+  "status": "passed"
+}

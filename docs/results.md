@@ -1,4 +1,6 @@
-# Saved benchmark results
+# Archived Thai CER benchmark results
+
+The new Thai/English WER evidence is in [the WER report](wer-results.md). This page preserves the original five-run Thai CER archive separately.
 
 Generated from archived JSON with `python3 scripts/summarize.py --output docs/results.md`. No inference is run.
 

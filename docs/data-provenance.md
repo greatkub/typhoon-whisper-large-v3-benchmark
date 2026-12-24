@@ -1,6 +1,25 @@
 # Where the data and results came from
 
-This repository was assembled on **24 December 2026** from saved benchmark files in the original project. It preserves historical measurements; assembling the repository did not run new model inference.
+## WER and the small English extension: 24 December 2026
+
+The original five Thai inference files remain unchanged. WER was calculated from their reference/prediction text, not converted from CER percentages, and no new Thai inference was required.
+
+The added English smoke benchmark contains **100 of 647 FLEURS `en_us/test` rows**: the first 100 indices in the fixed shuffled order with seed `20260816`. Its [manifest](../data/manifests/fleurs-en-us.json) pins dataset revision `70bb2e84b976b7e960aa89f1c648e09c59f894dd` and hashes the selected references.
+
+The published Typhoon English file is the unchanged first 100 predictions/timings from an already completed 647-row run. Its `selection_provenance` records the parent result SHA-256 and method. The larger parent remains local outside the published collection. OpenAI was run afresh on the identical 100-row manifest. The reduced sample is therefore a lightweight, fixed-prefix check rather than a new full-split experiment.
+
+| English model | Pinned revision |
+|---|---|
+| `typhoon-ai/typhoon-whisper-large-v3` | `748e8a418697d5920e62bced10590072dce90da5` |
+| `openai/whisper-large-v3` | `06f233fe06e710322aca913c1bc4249a0d71fce1` |
+
+[The new run directory](../data/runs/2026-12-24/fleurs-en-us/) records the environment, model/dataset revisions, actual serving/client versions, image ID, request settings, dependency lock, and selection provenance. Both models used `language=en`, `temperature=0`, and two excluded warm-up requests, run sequentially. Existing services remained running, so timing is observational on a shared host. The pipeline audit checked the English decoder prefix and found no forced Thai language token; observed output-language counts belong to this checkpoint/backend configuration.
+
+The published collection now represents **4 selections from 3 source datasets, 2 languages, and 2,691 selected rows**. Seven represented model runs contain **4,812 scored predictions**: the original 4,612 Thai predictions plus 200 English predictions. These are published-selection counts, not a claim about all development/full/aborted requests. Related microphone recordings also mean rows are not necessarily independent utterances.
+
+Thai WER uses PyThaiNLP 5.3.5 `newmm`, its explicit dictionary/flags, and Python 3.12 / Unicode 15.0.0. English uses normalized whitespace. [Derived artifacts](../data/derived/) preserve tokens, S/D/I, source hashes, profiles, bootstrap intervals, and JiWER validation. JiWER checks counting after tokenization, not independent Thai linguistic segmentation. FLEURS English references retain the same CC BY 4.0 terms as Thai FLEURS.
+
+See [the WER report](wer-results.md), [small English protocol](english-benchmark-protocol.md), and [reproduction commands](reproduce.md). No source audio or model weights are bundled. The following sections describe the original Thai archive separately.
 
 ## Three datasets, five model runs
 

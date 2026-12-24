@@ -1,0 +1,23 @@
+{
+  "candidate": "typhoon-ai/typhoon-whisper-large-v3",
+  "baseline": "openai/whisper-large-v3",
+  "paired_samples": 100,
+  "candidate_raw_cer": 1.018002144936418,
+  "baseline_raw_cer": 0.03991113834839896,
+  "candidate_normalized_cer": 1.1153352876511542,
+  "baseline_normalized_cer": 0.0209783803591059,
+  "normalized_cer_absolute_reduction": -1.0943569072920483,
+  "normalized_cer_relative_reduction": -52.165938864628814,
+  "normalized_cer_reduction_bootstrap_95_ci": [
+    -1.2672114559635534,
+    -0.9339169459293913
+  ],
+  "candidate_wins": 0,
+  "ties": 0,
+  "candidate_losses": 100,
+  "candidate_real_time_factor": 0.14049179709379245,
+  "baseline_real_time_factor": 0.04462925994634107,
+  "candidate_speed_change": -0.6823354753121527,
+  "bootstrap_iterations": 10000,
+  "bootstrap_seed": 20260816
+}

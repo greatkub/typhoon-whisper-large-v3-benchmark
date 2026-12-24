@@ -1,0 +1,58 @@
+{
+  "run_date_bangkok": "2026-12-24",
+  "dataset": "google/fleurs",
+  "dataset_config": "en_us",
+  "dataset_split": "test",
+  "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "selected_samples": 100,
+  "selection_manifest": "data/manifests/fleurs-en-us.json",
+  "language": "en",
+  "temperature": 0,
+  "response_format": "json",
+  "warmup_requests_per_model": 2,
+  "hardware": {
+    "gpu": "NVIDIA GB10",
+    "system": "DGX Spark",
+    "host_ram_mib": 124608
+  },
+  "serving": {
+    "image_id": "sha256:5a9c4b06c5f4595eb508092df90b8a1f5f0ad974e970389e949b76c261cee629",
+    "image_source_tag": "typhoon-whisper-vllm:local",
+    "python": "3.12.3",
+    "torch": "2.12.0a0+5aff3928d8.nv26.05",
+    "cuda": "13.2",
+    "vllm": "0.21.0+2325b6f0.dev",
+    "dtype": "bfloat16",
+    "gpu_memory_utilization": 0.08,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 2048
+  },
+  "models": [
+    {
+      "model": "typhoon-ai/typhoon-whisper-large-v3",
+      "revision": "748e8a418697d5920e62bced10590072dce90da5"
+    },
+    {
+      "model": "openai/whisper-large-v3",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1"
+    }
+  ],
+  "client": {
+    "python": "3.15.2",
+    "unicode": "17.0.0"
+  },
+  "wer_scoring": {
+    "python": "3.12.3",
+    "unicode": "15.0.0",
+    "pythainlp": "5.3.5"
+  },
+  "execution_notes": [
+    "Separate benchmark container; existing production services were not stopped.",
+    "Models evaluated sequentially using the same settings.",
+    "Host shared with existing services; latency observational, not isolated capacity/SLA benchmark.",
+    "New English model/dataset revisions pinned; this does not retrospectively pin August Thai runs.",
+    "English scope reduced to 100 clips at user request; Typhoon uses the exact first 100 predictions of its completed full run; OpenAI is rerun on the identical 100-clip manifest."
+  ],
+  "upstream_test_samples": 647,
+  "selection": "seeded random 100-clip English smoke benchmark"
+}

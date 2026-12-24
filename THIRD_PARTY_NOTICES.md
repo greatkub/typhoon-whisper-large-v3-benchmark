@@ -37,3 +37,7 @@ The benchmark adds clip selections, model predictions, timing measurements, and 
 The [OpenAI Whisper source repository's license](https://github.com/openai/whisper/blob/main/LICENSE) is MIT. That is a separate upstream declaration from the Hugging Face checkpoint card. The Typhoon model card also links [OpenTyphoon terms](https://opentyphoon.ai/tac) and its [privacy notice](https://opentyphoon.ai/privacy). Consult the actual downloaded model distribution and its notices when using it.
 
 The optional serving container and Python dependencies are obtained separately and retain their upstream licenses and notices. They are not included in the repository's MIT license grant.
+
+## Additional scoring dependencies
+
+Thai WER uses [PyThaiNLP 5.3.5](https://pypi.org/project/pythainlp/5.3.5/) and its packaged Thai word list. Independent word-edit validation uses [JiWER 4.0.0](https://pypi.org/project/jiwer/4.0.0/) and RapidFuzz 4.0.1. Packages are downloaded separately; their own licenses apply. This benchmark's declared normalization and Thai segmentation profile are documented alongside the results.

@@ -13,6 +13,20 @@ from typing import Any
 from scoring import NORMALIZATION, edit_distance, normalize_thai, percentile, score_rows
 
 
+def effective_language(summary: dict[str, Any]) -> str | None:
+    """Infer the legacy Thai language while validating explicit new metadata."""
+    language = summary.get("language")
+    if "language" in summary and language not in ("th", "en"):
+        raise ValueError("Result language must be th or en when present")
+    expected = {
+        ("google/fleurs", "th_th"): "th", ("google/fleurs", "en_us"): "en",
+        ("typhoon-ai/TVSpeech", None): "th", ("nectec/LOTUSDIS", None): "th",
+    }.get((summary.get("dataset"), summary.get("dataset_config")))
+    if expected is not None and language is not None and language != expected:
+        raise ValueError("Result language does not match its dataset/configuration")
+    return expected or language
+
+
 def validated_rows(payload: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     summary, rows = payload.get("summary"), payload.get("samples")
     if not isinstance(summary, dict) or not isinstance(rows, list) or not rows:
@@ -26,6 +40,7 @@ def validated_rows(payload: dict[str, Any]) -> tuple[dict[str, Any], list[dict[s
         raise ValueError("Result seed must be an integer")
     if summary.get("normalization") != NORMALIZATION:
         raise ValueError("Result normalization is missing or differs from the shared scorer")
+    effective_language(summary)
     if any(not isinstance(row, dict) or "error" in row for row in rows):
         raise ValueError("Failed or malformed samples cannot enter a paired comparison")
     for key, expected in (("requested_samples", len(rows)), ("successful_samples", len(rows)), ("failed_samples", 0)):
@@ -46,6 +61,8 @@ def compare_payloads(candidate_payload: dict[str, Any], baseline_payload: dict[s
         raise ValueError("bootstrap_iterations must be positive")
     candidate_summary, candidate_rows = validated_rows(candidate_payload)
     baseline_summary, baseline_rows = validated_rows(baseline_payload)
+    if effective_language(candidate_summary) != effective_language(baseline_summary):
+        raise ValueError("Candidate and baseline language differ")
     for key in ("dataset", "dataset_config", "dataset_split", "dataset_revision", "seed", "normalization"):
         if candidate_summary.get(key) != baseline_summary.get(key):
             raise ValueError(f"Candidate and baseline {key} differ")

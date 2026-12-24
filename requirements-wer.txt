@@ -1,0 +1,2 @@
+# Frozen Thai word segmentation profile for derived WER; original CER is unchanged.
+pythainlp==5.3.5

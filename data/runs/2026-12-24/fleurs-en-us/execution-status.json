@@ -1,0 +1,7 @@
+{
+  "stage": "both-models-complete",
+  "selected_samples": 100,
+  "successful_requests": 200,
+  "updated_at_utc": "2026-12-24T03:44:32.317650+00:00",
+  "count_scope": "200 predictions represented by the published 100-clip paired selection; additional local full/aborted runs are excluded"
+}

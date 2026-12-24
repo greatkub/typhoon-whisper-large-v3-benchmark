@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "artifact_type": "word-error-rescore-index",
+  "scoring_profile": {
+    "profile_id": "wer-en-v1",
+    "language": "en",
+    "normalization_profile": "nfkc-lower-punctuation-symbols-to-space-v1",
+    "unicode_version": "15.0.0",
+    "normalization": "NFKC, lowercase; retain L/M/N characters, replace everything else with spaces, collapse whitespace",
+    "number_policy": "Digits and spoken numbers remain different; punctuation inside numerals creates a boundary",
+    "alignment": "unit-cost word Levenshtein; backtrace tie priority match, substitution, deletion, insertion",
+    "aggregation": "corpus sum(S+D+I) / sum(reference words)",
+    "empty_reference_policy": "Per-clip WER null if reference_words=0; insertions still enter corpus totals; corpus WER null if total reference_words=0",
+    "failure_policy": "Reject failed/incomplete input runs; never silently remove a sample",
+    "engine": "normalized-whitespace",
+    "engine_version": "1",
+    "dictionary_sha256": null,
+    "dictionary_word_count": null,
+    "word_boundaries": "Normalized whitespace"
+  },
+  "scoring_profile_sha256": "8ee27db971248938ea7982b8238461672358858fb9f5a845623d5f8f885276aa",
+  "results": [
+    {
+      "file": "fleurs-en-typhoon-whisper-large-v3.json",
+      "source_path": "data/runs/2026-12-24/fleurs-en-us/typhoon-whisper-large-v3.json",
+      "source_sha256": "41fa49b0c6ebe73cc86c7b6bb2f0802f4147660eb08ee10bc6a7e889a44dcadf",
+      "dataset": "google/fleurs",
+      "dataset_config": "en_us",
+      "dataset_split": "test",
+      "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+      "model": "typhoon-ai/typhoon-whisper-large-v3",
+      "seed": 20260816,
+      "language": "en",
+      "reference_words": 2225,
+      "hypothesis_words": 1049,
+      "substitutions": 538,
+      "deletions": 1371,
+      "insertions": 195,
+      "hits": 316,
+      "errors": 2104,
+      "samples": 100,
+      "wer": 0.9456179775280898,
+      "empty_reference_samples": 0
+    },
+    {
+      "file": "fleurs-en-openai-whisper-large-v3.json",
+      "source_path": "data/runs/2026-12-24/fleurs-en-us/openai-whisper-large-v3.json",
+      "source_sha256": "1b97fc0e04c5fe453c0d014da10987fefb474670a105edb3d90c32bd8f8ea745",
+      "dataset": "google/fleurs",
+      "dataset_config": "en_us",
+      "dataset_split": "test",
+      "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+      "model": "openai/whisper-large-v3",
+      "seed": 20260816,
+      "language": "en",
+      "reference_words": 2225,
+      "hypothesis_words": 2214,
+      "substitutions": 60,
+      "deletions": 20,
+      "insertions": 9,
+      "hits": 2145,
+      "errors": 89,
+      "samples": 100,
+      "wer": 0.04,
+      "empty_reference_samples": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "file": "fleurs-en-comparison.json",
+      "dataset": "google/fleurs",
+      "dataset_config": "en_us",
+      "language": "en",
+      "paired_samples": 100,
+      "reference_words": 2225,
+      "candidate_wer": 0.9456179775280898,
+      "baseline_wer": 0.04,
+      "wer_absolute_reduction": -0.9056179775280898,
+      "wer_relative_reduction": -22.640449438202246,
+      "wer_reduction_bootstrap_95_ci": [
+        -1.0175024692246988,
+        -0.8089635053782054
+      ]
+    }
+  ],
+  "note": "Derived from saved text. No new inference, CER-to-WER conversion, or invented baseline."
+}
